@@ -61,3 +61,20 @@ def test_outputs_exact_vgm(tmp_path):
     from mdconv.export.vgm_reader import read_vgm as rv
     v = rv((tmp_path / "o" / "t.vgm").read_bytes())
     assert v is not None
+
+
+def test_ssg_octave(tmp_path):
+    """SSG do YM2203 = AY com clock × 2 / divisor (MAME). Argus: 1,5 MHz + $2F, TP 759 → 247 Hz."""
+    from mdconv.opn.convert import ssg_clock
+    assert ssg_clock(1500000, 0) == 3000000          # $2F (1/2)
+    assert ssg_clock(4000000, 2) == 2000000          # padrão 1/6: YM2203 a 4 MHz = AY a 2 MHz
+    cmds = [("w", 0, 0x2F, 0), ("w", 0, 0x07, 0x3E), ("w", 0, 0x00, 759 & 0xFF), ("w", 0, 0x01, 759 >> 8),
+            ("w", 0, 0x08, 15), ("w", 0, 0xA4, 0x22), ("w", 0, 0xA0, 0x6A), ("w", 0, 0x28, 0xF0),
+            ("t", 44100), ("w", 0, 0x08, 0), ("w", 0, 0x28, 0x00), ("t", 4410)]
+    c = convert(read_vgm(_vgm(tmp_path, cmds, dual=False)))
+    flat = [w for f in c.stream.frames for w in f]
+    lo = next(w[1] for w in flat if w[0] == "psg" and (w[1] & 0xF0) == 0x80)   # tom 1, 4 bits baixos
+    hi = flat[flat.index(("psg", lo)) + 1][1]
+    n = (lo & 15) | (hi << 4)
+    hz = 3579545 / (32 * n)
+    assert abs(hz / (3000000 / (16 * 759)) - 1) < 0.01                       # 247 Hz, não 124 Hz

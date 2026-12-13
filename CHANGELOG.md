@@ -55,6 +55,12 @@ Todas as mudanças importantes do Mega Drive Audio Converter desde a versão 0.1
   foram geradas dos fontes atuais (`tools/check_native.py`) e já sai com o zip para distribuir;
   `.gitattributes` fixa os finais de linha dos scripts (LF no Linux, CRLF no Windows).
 
+- **Manuais em PDF (português e inglês) na versão 0.12.0**: capítulo novo "Catálogo Mega Drive" e seções
+  "Mega Drive (ROMs do console)", "Análise automática de ROM", "Perfis do Mega Drive" e "Outras versões da
+  mesma ROM"; passo a passo, glossário, problemas comuns e limitações atualizados; escolha de arquivos
+  (XGM/VGM/Furnace/Prévia) e pasta por música. O manual agora tem fonte editável em `docs/manual/` e é
+  gerado por `docs/manual/build_manual.py` (veja COMPILAR.md).
+
 ### Correções
 
 - Ferramentas — conversores e efeitos: a janela ficava mais alta que a tela e o botão **Converter**

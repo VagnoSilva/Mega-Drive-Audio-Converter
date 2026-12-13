@@ -31,7 +31,14 @@ VGM_RATE = 44100
 FPS = 60.0
 FS_2612 = NTSC_FM_CLOCK / 144.0
 OPN_PRES = {0: 2 * 12, 1: 2 * 12, 2: 6 * 12, 3: 3 * 12}      # divisor do FM por seletor (MAME)
-SSG_PRES = {0: 1, 1: 1, 2: 4, 3: 2}
+SSG_PRES = {0: 1, 1: 1, 2: 4, 3: 2}                          # divisor do SSG por seletor (MAME)
+
+
+def ssg_clock(clock: float, sel: int) -> int:
+    """Clock do AY-3-8910 equivalente ao SSG do YM2203. No MAME o SSG recebe
+    clock × 2 / divisor (padrão 1/6 → clock/2, como o YM2203 a 4 MHz = AY a 2 MHz; com $2F → clock × 2).
+    Conferido com Argus (Jaleco, 1,5 MHz + $2F): TP 759 toca 247 Hz = 3 MHz / (16 × 759)."""
+    return int(clock * 2 / SSG_PRES[sel])
 
 
 @dataclass
@@ -238,9 +245,8 @@ def convert(vgm: OpnVgm, trim: bool = True) -> OpnConversion:
     # ---- SSG → PSG (pelo conversor do AY), se tocar alguma coisa
     if ssg:
         from mdconv.ay.convert import AyVgm, convert as ay_convert
-        # SSG do YM2203: tom = clock / (divisor × 16 × TP) — igual a um AY com clock = clock / divisor
-        ssg_clock = int(vgm.clock / SSG_PRES[sel[0]])
-        ay = AyVgm(ssg_clock, nchips > 1, ssg, end, loop, {})
+        # SSG do YM2203 = AY com clock = clock × 2 / divisor (ver ssg_clock)
+        ay = AyVgm(ssg_clock(vgm.clock, sel[0]), nchips > 1, ssg, end, loop, {})
         conv_ay = ay_convert(ay, trim=False, fm_slots=[k for k in range(6) if k not in fm_used])
         audible = any(w[0] == "psg" and (w[1] & 0x90) == 0x90 and (w[1] & 15) < 15
                       for fr in conv_ay.stream.frames for w in fr) or \

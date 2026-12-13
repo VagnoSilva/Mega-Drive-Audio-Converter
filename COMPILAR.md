@@ -50,6 +50,18 @@ e `MegaDriveAudioConverter-linux-x64` para baixar; com uma tag `v*` eles vão pa
   o `build_windows.bat` (via `tools/check_native.py`) se recusa a empacotar DLLs geradas com fontes
   antigos.
 
+## Manual em PDF
+
+Os manuais (`Manual_Mega_Drive_Audio_Converter.pdf` e `_EN.pdf`) são gerados a partir de
+`docs/manual/manual_pt.md` e `manual_en.md`. Para atualizar: edite o .md e rode
+
+```
+python docs/manual/build_manual.py
+```
+
+Precisa do ReportLab (`pip install reportlab`); as fontes DejaVu vão junto em `docs/manual/fonts`.
+O começo do `build_manual.py` explica o formato do .md (títulos, tabelas, caixas de dica e de atenção).
+
 ## Finais de linha
 
 O `.gitattributes` mantém os scripts `.sh` e o `PKGBUILD` com finais de linha do Linux (LF) e o

@@ -320,9 +320,9 @@ def to_opn(board: Board, cap: Capture):
 
 
 def ssg_to_ay(board: Board, cap: Capture):
-    """Efeito só de SSG → AyVgm (o SSG do YM2203 é um AY com clock = clock/divisor)."""
+    """Efeito só de SSG → AyVgm (o SSG do YM2203 é um AY com clock = clock × 2 / divisor)."""
     from mdconv.ay.convert import AyVgm
-    from mdconv.opn.convert import SSG_PRES
+    from mdconv.opn.convert import ssg_clock
     sel = 2
     for _, c, r, v in cap.writes:
         if c == 0 and r in (0x2D, 0x2E, 0x2F):
@@ -330,7 +330,7 @@ def ssg_to_ay(board: Board, cap: Capture):
     k = VGM_RATE / board.p["irq_hz"]
     w = [(int(round(t * k)), c, r, v) for t, c, r, v in cap.writes if r < 0x10]
     loop = None if cap.loop is None else int(round(cap.loop * k))
-    return AyVgm(int(board.p["ym_clock"] / SSG_PRES[sel]), any(c == 1 for _, c, _, _ in w), w,
+    return AyVgm(ssg_clock(board.p["ym_clock"], sel), any(c == 1 for _, c, _, _ in w), w,
                  int(round(cap.end * k)), loop, {"title": board.name(cap.cmd), "game": board.title})
 
 
